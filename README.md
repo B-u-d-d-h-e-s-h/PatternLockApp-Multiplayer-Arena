@@ -58,86 +58,238 @@ flowchart TD
 
 ---
 
-## 🧠 Algorithms & Technical Logic
+## 🧠 Comprehensive Algorithms & Kotlin Source Code
 
-### 1. 3x3 Grid Coordinate & Intermediate Dot Algorithm (`PatternUtils.kt`)
-In Android pattern locks, moving straight from dot A to dot C across an unvisited dot B automatically includes dot B first. The grid uses index positions `0..8` mapped to 3 rows and 3 columns:
+### 1. Random Pattern Generation Algorithm (`PatternUtils.kt`)
 
+#### 📌 Explanation for Students:
+In standard Android pattern locks, a pattern is a sequence of non-repeating dots on a 3x3 grid. However, simply picking random numbers `0..8` causes two problems:
+1. **Invalid Jumps**: Jumping from dot `0` to dot `2` without visiting intermediate dot `1` is illegal in Android pattern lock unless dot `1` is added first.
+2. **Dead Ends**: Randomly choosing unvisited dots can trap the generator in a corner before reaching the target length.
+
+To solve this cleanly, our generator uses **Randomized Neighbor Exploration with Intermediate Dot Auto-Insertion and Fallback Retries**:
+
+#### 💻 Complete Kotlin Implementation:
+```kotlin
+fun generateRandomPattern(targetLength: Int): List<Int> {
+    // 1. Clamp target length strictly between 4 and 8 dots
+    val boundedLength = targetLength.coerceIn(4, 8)
+    var bestPattern = emptyList<Int>()
+
+    // 2. Retry up to 100 times to avoid getting stuck in a dead-end
+    for (attempt in 0..100) {
+        val pattern = mutableListOf<Int>()
+        
+        # Step A: Pick a random starting dot in range 0..8
+        val startDot = Random.nextInt(9)
+        pattern.add(startDot)
+
+        # Step B: Keep adding valid dots until target length is reached
+        while (pattern.size < boundedLength) {
+            val current = pattern.last()
+            
+            # Find all remaining unvisited dots (0..8) and shuffle them randomly
+            val candidates = (0..8).filter { it !in pattern }.shuffled()
+            var added = false
+
+            # Step C: Evaluate each candidate dot
+            for (cand in candidates) {
+                # Check if moving from 'current' to 'cand' passes over an unvisited intermediate dot
+                val inter = getIntermediateDot(current, cand)
+                
+                if (inter != null && inter !in pattern) {
+                    # Intermediate dot exists and hasn't been visited yet.
+                    # It MUST be added before 'cand'! Check if adding BOTH fits in target length.
+                    if (pattern.size + 2 <= boundedLength) {
+                        pattern.add(inter)
+                        pattern.add(cand)
+                        added = true
+                        break
+                    }
+                } else {
+                    # Direct connection allowed! Add candidate dot directly.
+                    pattern.add(cand)
+                    added = true
+                    break
+                }
+            }
+
+            # If no valid candidate could be added, a dead end occurred for this attempt
+            if (!added) {
+                break
+            }
+        }
+
+        # Step D: Return immediately if target length exact match is achieved
+        if (pattern.size == boundedLength) {
+            return pattern
+        } else if (pattern.size > bestPattern.size) {
+            bestPattern = pattern
+        }
+    }
+
+    # Step E: Fallback safety default pattern if exact length wasn't met in 100 tries
+    return if (bestPattern.size >= 4) bestPattern else listOf(0, 1, 4, 7, 8)
+}
+```
+
+---
+
+### 2. 3x3 Grid Coordinate & Intermediate Dot Algorithm (`PatternUtils.kt`)
+
+#### 📌 Explanation for Students:
+The 9 dots on screen are indexed `0` to `8`:
+$$\begin{matrix} 0 & 1 & 2 \\ 3 & 4 & 5 \\ 6 & 7 & 8 \end{matrix}$$
+
+Mathematical conversion from index to grid coordinates:
 $$\text{Row} = \lfloor \frac{\text{index}}{3} \rfloor, \quad \text{Col} = \text{index} \bmod 3$$
 
-#### Intermediate Dot Resolution Matrix:
-| From Dot | To Dot | Intermediate Dot Included |
-| :---: | :---: | :---: |
-| `0` | `2` (Top Row) | `1` |
-| `3` | `5` (Middle Row) | `4` (Center) |
-| `6` | `8` (Bottom Row) | `7` |
-| `0` | `6` (Left Col) | `3` |
-| `1` | `7` (Center Col) | `4` (Center) |
-| `2` | `8` (Right Col) | `5` |
-| `0` | `8` (Main Diagonal) | `4` (Center) |
-| `2` | `6` (Anti-Diagonal) | `4` (Center) |
+When drawing a straight line from `from` to `to`, if the line passes directly through a center dot `mid`, the center dot must be resolved first.
 
+#### 💻 Complete Kotlin Implementation:
 ```kotlin
 fun getIntermediateDot(from: Int, to: Int): Int? {
     val min = minOf(from, to)
     val max = maxOf(from, to)
     return when {
-        min == 0 && max == 2 -> 1
-        min == 3 && max == 5 -> 4
-        min == 6 && max == 8 -> 7
-        min == 0 && max == 6 -> 3
-        min == 1 && max == 7 -> 4
-        min == 2 && max == 8 -> 5
-        min == 0 && max == 8 -> 4
-        min == 2 && max == 6 -> 4
-        else -> null
+        // Horizontal intermediate dots
+        min == 0 && max == 2 -> 1  // Top row: 0 -> 2 passes 1
+        min == 3 && max == 5 -> 4  // Middle row: 3 -> 5 passes 4
+        min == 6 && max == 8 -> 7  // Bottom row: 6 -> 8 passes 7
+        
+        // Vertical intermediate dots
+        min == 0 && max == 6 -> 3  // Left col: 0 -> 6 passes 3
+        min == 1 && max == 7 -> 4  // Center col: 1 -> 7 passes 4
+        min == 2 && max == 8 -> 5  // Right col: 2 -> 8 passes 5
+        
+        // Diagonal intermediate dots
+        min == 0 && max == 8 -> 4  // Main diagonal: 0 -> 8 passes 4
+        min == 2 && max == 6 -> 4  // Anti-diagonal: 2 -> 6 passes 4
+        
+        else -> null               // No intermediate dot (e.g. Knight moves or adjacent dots)
     }
 }
 ```
 
 ---
 
-### 2. Random Pattern Generation Algorithm
-The generator generates valid, non-repeating paths of target length (between 4 and 8 dots) respecting intermediate node insertions:
+### 3. Dynamic Difficulty & Penalty Scaling Algorithm (`PatternUtils.kt`)
 
-1. Pick a random starting dot $S \in \{0, \dots, 8\}$.
-2. Query available unvisited neighbors $N$.
-3. Check if connecting to $N$ passes over an unvisited intermediate dot $I$.
-4. If $I$ is unvisited and fits within target length, append $I$ then $N$; otherwise connect directly to $N$.
-5. If a dead end is reached, backtrack or restart generation.
-
----
-
-### 3. Dynamic Difficulty & Penalty Scaling Algorithm
-Pattern length increases based on max player score and wrong attempt penalties:
+#### 📌 Explanation for Students:
+The pattern length dynamically increases as players score higher or when players fail.
 
 $$\text{TargetLength} = \text{Clamp}\left(\text{BaseLength}(\text{MaxScore}) + \text{WrongAttemptsBonus}, \, 4, \, 8\right)$$
 
-- **Level 1 (0–19 pts)**: 4 dots base
-- **Level 2 (20–39 pts)**: 5 dots base
-- **Level 3 (40–59 pts)**: 6 dots base
-- **Level 4 (60–79 pts)**: 7 dots base
-- **Level 5 (80+ pts)**: 8 dots base (Master Stage)
-- **Penalty**: Each incorrect pattern adds **+1 Dot penalty** to upcoming rounds!
+#### 💻 Complete Kotlin Implementation:
+```kotlin
+fun calculatePatternLength(maxScore: Int, wrongAttemptsBonus: Int): Int {
+    // 1. Calculate Base Pattern Length based on leading player's score
+    val baseLength = when {
+        maxScore < 20 -> 4  // Stage 1 (0 - 19 PTS): 4 Dots
+        maxScore < 40 -> 5  // Stage 2 (20 - 39 PTS): 5 Dots
+        maxScore < 60 -> 6  // Stage 3 (40 - 59 PTS): 6 Dots
+        maxScore < 80 -> 7  // Stage 4 (60 - 79 PTS): 7 Dots
+        else -> 8           // Stage 5 (80+ PTS): 8 Dots (Master)
+    }
+    
+    // 2. Add penalty bonus from wrong attempts (+1 Dot per mistake)
+    val totalLength = baseLength + wrongAttemptsBonus
+    
+    // 3. Clamp result strictly between 4 and 8 dots
+    return totalLength.coerceIn(4, 8)
+}
+```
 
 ---
 
-### 4. Touch & Gesture Recognition Algorithm (`PatternCanvas.kt`)
-Calculates Euclidean distance squared between touch coordinate $(x_t, y_t)$ and dot center position $(x_d, y_d)$:
+### 4. Touch Collision & Drag Distance Algorithm (`PatternCanvas.kt`)
+
+#### 📌 Explanation for Students:
+When a player touches or drags their finger across the screen at pixel coordinate $(x_t, y_t)$, we determine which dot $(x_d, y_d)$ they touched using the **Euclidean Distance Squared Formula**:
 
 $$d^2 = (x_t - x_d)^2 + (y_t - y_d)^2$$
 
-If $d^2 \le r_{\text{threshold}}^2$, the dot is registered as touched.
+Comparing $d^2 \le \text{threshold}^2$ avoids calculating computationally expensive square roots ($\sqrt{\phantom{x}}$) on every single drag motion event!
+
+#### 💻 Complete Kotlin Implementation:
+```kotlin
+private fun getTouchedDot(touch: Offset, gridPositions: List<Offset>): Int? {
+    val touchRadiusThreshold = 90f // Radius of touch hit-box in pixels
+    
+    for (i in gridPositions.indices) {
+        val pos = gridPositions[i]
+        
+        // Calculate squared Euclidean distance
+        val distSquare = (touch.x - pos.x) * (touch.x - pos.x) + 
+                         (touch.y - pos.y) * (touch.y - pos.y)
+                         
+        if (distSquare <= touchRadiusThreshold * touchRadiusThreshold) {
+            return i // Return index (0..8) of touched dot
+        }
+    }
+    return null // Touch position is not on any dot
+}
+```
 
 ---
 
 ### 5. Synthesizer Audio Engine (`SoundManager.kt`)
-Uses `android.media.ToneGenerator` to synthesize real-time audio beeps:
-- **Dot Touches**: Pitch-mapped DTMF frequencies (`TONE_DTMF_1` through `TONE_DTMF_9`).
-- **Preview Beeps**: High synth pulses (`TONE_PROP_BEEP`).
-- **Success Chime**: Positive dual-tone sequence (`TONE_PROP_ACK`).
-- **Error Buzz**: Low frequency error buzz (`TONE_PROP_NACK`).
-- **Victory Fanfare**: Arpeggio audio tone sequence.
+
+#### 📌 Explanation for Students:
+Instead of bundling large `.mp3` sound files into the app, we use Android's native hardware `ToneGenerator` to synthesize real-time synth frequencies on demand with zero latency.
+
+#### 💻 Complete Kotlin Implementation:
+```kotlin
+object SoundManager {
+    private var toneGenerator: ToneGenerator? = null
+
+    init {
+        try {
+            toneGenerator = ToneGenerator(AudioManager.STREAM_MUSIC, 90)
+        } catch (_: Exception) {}
+    }
+
+    // 1. Play unique pitch tone for each dot index (0..8)
+    fun playDotBeep(dotIndex: Int) {
+        val toneType = when (dotIndex % 9) {
+            0 -> ToneGenerator.TONE_DTMF_1
+            1 -> ToneGenerator.TONE_DTMF_2
+            2 -> ToneGenerator.TONE_DTMF_3
+            3 -> ToneGenerator.TONE_DTMF_4
+            4 -> ToneGenerator.TONE_DTMF_5
+            5 -> ToneGenerator.TONE_DTMF_6
+            6 -> ToneGenerator.TONE_DTMF_7
+            7 -> ToneGenerator.TONE_DTMF_8
+            else -> ToneGenerator.TONE_DTMF_9
+        }
+        playTone(toneType, 80)
+    }
+
+    // 2. Play cheerful dual-tone chime on SUCCESS
+    fun playSuccessSound() {
+        CoroutineScope(Dispatchers.Default).launch {
+            playTone(ToneGenerator.TONE_PROP_ACK, 120)
+            delay(100L)
+            playTone(ToneGenerator.TONE_DTMF_D, 140)
+        }
+    }
+
+    // 3. Play low error buzz on FAIL
+    fun playErrorSound() {
+        CoroutineScope(Dispatchers.Default).launch {
+            playTone(ToneGenerator.TONE_PROP_NACK, 150)
+            delay(120L)
+            playTone(ToneGenerator.TONE_SUP_ERROR, 200)
+        }
+    }
+
+    private fun playTone(toneType: Int, durationMs: Int) {
+        try {
+            toneGenerator?.startTone(toneType, durationMs)
+        } catch (_: Exception) {}
+    }
+}
+```
 
 ---
 

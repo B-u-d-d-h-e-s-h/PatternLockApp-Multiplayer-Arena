@@ -1,0 +1,16 @@
+*.iml
+.gradle
+/local.properties
+/.idea
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+key.properties
+*.jks
+*.zip
+Release_Builds/
+generate_screenshots.py
+generate_store_assets.py

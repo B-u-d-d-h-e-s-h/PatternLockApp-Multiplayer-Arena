@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Glowing Outer Connected Pattern Line (0 -> 1 -> 4 -> 7 -> 8) -->
+    <path
+        android:pathData="M 34,34 L 54,34 L 54,54 L 54,74 L 74,74"
+        android:strokeColor="#8000E5FF"
+        android:strokeWidth="7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <path
+        android:pathData="M 34,34 L 54,34 L 54,54 L 54,74 L 74,74"
+        android:strokeColor="#FF00E5FF"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- Additional Diagonal Glow Line (34,74 to 74,34) -->
+    <path
+        android:pathData="M 34,74 L 54,54 L 74,34"
+        android:strokeColor="#80FF007F"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <path
+        android:pathData="M 34,74 L 54,54 L 74,34"
+        android:strokeColor="#FFFF007F"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- 3x3 Grid Dots (Row 1: 34,34 | 54,34 | 74,34) -->
+    <path android:fillColor="#FF00E5FF" android:pathData="M 34,34 m -5,0 a 5,5 0 1,0 10,0 a 5,5 0 1,0 -10,0" />
+    <path android:fillColor="#FF00E5FF" android:pathData="M 54,34 m -5,0 a 5,5 0 1,0 10,0 a 5,5 0 1,0 -10,0" />
+    <path android:fillColor="#FFFF007F" android:pathData="M 74,34 m -5,0 a 5,5 0 1,0 10,0 a 5,5 0 1,0 -10,0" />
+
+    <!-- Row 2: 34,54 | 54,54 | 74,54 -->
+    <path android:fillColor="#FFFFD700" android:pathData="M 34,54 m -4,0 a 4,4 0 1,0 8,0 a 4,4 0 1,0 -8,0" />
+    <path android:fillColor="#FFFF007F" android:pathData="M 54,54 m -6,0 a 6,6 0 1,0 12,0 a 6,6 0 1,0 -12,0" />
+    <path android:fillColor="#FFFFD700" android:pathData="M 74,54 m -4,0 a 4,4 0 1,0 8,0 a 4,4 0 1,0 -8,0" />
+
+    <!-- Row 3: 34,74 | 54,74 | 74,74 -->
+    <path android:fillColor="#FFFF007F" android:pathData="M 34,74 m -5,0 a 5,5 0 1,0 10,0 a 5,5 0 1,0 -10,0" />
+    <path android:fillColor="#FF00E5FF" android:pathData="M 54,74 m -5,0 a 5,5 0 1,0 10,0 a 5,5 0 1,0 -10,0" />
+    <path android:fillColor="#FF00E5FF" android:pathData="M 74,74 m -5,0 a 5,5 0 1,0 10,0 a 5,5 0 1,0 -10,0" />
+
+    <!-- White Inner Core Dots -->
+    <path android:fillColor="#FFFFFF" android:pathData="M 34,34 m -2,0 a 2,2 0 1,0 4,0 a 2,2 0 1,0 -4,0" />
+    <path android:fillColor="#FFFFFF" android:pathData="M 54,34 m -2,0 a 2,2 0 1,0 4,0 a 2,2 0 1,0 -4,0" />
+    <path android:fillColor="#FFFFFF" android:pathData="M 74,34 m -2,0 a 2,2 0 1,0 4,0 a 2,2 0 1,0 -4,0" />
+    <path android:fillColor="#FFFFFF" android:pathData="M 54,54 m -2.5,0 a 2.5,2.5 0 1,0 5,0 a 2.5,2.5 0 1,0 -5,0" />
+    <path android:fillColor="#FFFFFF" android:pathData="M 34,74 m -2,0 a 2,2 0 1,0 4,0 a 2,2 0 1,0 -4,0" />
+    <path android:fillColor="#FFFFFF" android:pathData="M 54,74 m -2,0 a 2,2 0 1,0 4,0 a 2,2 0 1,0 -4,0" />
+    <path android:fillColor="#FFFFFF" android:pathData="M 74,74 m -2,0 a 2,2 0 1,0 4,0 a 2,2 0 1,0 -4,0" />
+</vector>
